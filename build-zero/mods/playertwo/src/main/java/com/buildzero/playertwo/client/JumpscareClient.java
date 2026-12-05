@@ -32,6 +32,8 @@ public final class JumpscareClient {
     private static int shakeTicks;
     private static int face;
     private static int clientTicks;
+    /** CI screenshots only: keep the flash from covering the photo. */
+    static boolean suppressFlash;
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -54,7 +56,7 @@ public final class JumpscareClient {
                 continue;
             }
             Vec3 to = two.getEyePosition().subtract(mc.player.getEyePosition());
-            if (to.lengthSqr() > 1.0E-4D && mc.player.getViewVector(1.0F).dot(to.normalize()) > 0.6D) {
+            if (!suppressFlash && to.lengthSqr() > 1.0E-4D && mc.player.getViewVector(1.0F).dot(to.normalize()) > 0.6D) {
                 flashLength = SelfTestShots.ENABLED ? 20 : FLASH_TICKS;
                 flashTicks = flashLength;
                 shakeTicks = SHAKE_TICKS;

@@ -70,6 +70,8 @@ public class PlayerTwoEntity extends PathfinderMob {
     private boolean spotted;
     private boolean announced;
     private int vanishIn = -1;
+    /** CI screenshots only: stand still and do nothing until revealed by hand. */
+    private boolean posing;
 
     public PlayerTwoEntity(EntityType<? extends PlayerTwoEntity> type, Level level) {
         super(type, level);
@@ -149,6 +151,11 @@ public class PlayerTwoEntity extends PathfinderMob {
         return this.mode;
     }
 
+    /** For the CI screenshots: freeze in place, ignore the player, wait to be revealed. */
+    public void setPosing(boolean posing) {
+        this.posing = posing;
+    }
+
     // ------------------------------------------------------------------ behaviour
 
     @Override
@@ -170,6 +177,14 @@ public class PlayerTwoEntity extends PathfinderMob {
         ServerPlayer target = this.resolveTarget(level);
         if (target == null) {
             this.vanish(false);
+            return;
+        }
+        if (this.posing) {
+            this.getNavigation().stop();
+            this.faceInstantly(target);
+            if (this.vanishIn > 0 && --this.vanishIn == 0) {
+                this.vanish(true);
+            }
             return;
         }
         if (this.vanishIn > 0) {
