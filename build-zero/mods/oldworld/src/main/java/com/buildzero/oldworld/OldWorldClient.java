@@ -74,8 +74,12 @@ public final class OldWorldClient {
 
     @SubscribeEvent
     public static void onScreenRender(ScreenEvent.Render.Post event) {
-        if (SELFTEST && event.getScreen() instanceof TitleScreen && ++titleFrames % 15 == 0) {
-            shot(Minecraft.getInstance(), "selftest_title.png");
+        if (SELFTEST && event.getScreen() instanceof TitleScreen) {
+            titleFrames++;
+            if (titleFrames == 1 || titleFrames % 4 == 0) {
+                OldWorldMod.LOGGER.info("[OldWorld] title screen frame {}", titleFrames);
+                shot(Minecraft.getInstance(), "selftest_title_" + titleFrames + ".png");
+            }
         }
     }
 
