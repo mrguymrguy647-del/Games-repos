@@ -17,7 +17,7 @@ concurrency:
 
 env:
   MC_VERSION: "1.20.1"
-  PACK_VERSION: "0.2.0"
+  PACK_VERSION: "0.3.0"
 
 jobs:
   build:

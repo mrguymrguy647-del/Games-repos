@@ -50,9 +50,10 @@ public class PlayerTwoEntity extends PathfinderMob {
     }
 
     public static final int FACE_COUNT = 8;
-    private static final int REVEAL_TICKS = 7;
+    private static final int REVEAL_TICKS = 9;
     private static final double SEEN_DOT = 0.82D;
-    private static final double ENCOUNTER_RANGE = 18.0D;
+    /** It only shows its face up close. */
+    private static final double ENCOUNTER_RANGE = 8.0D;
 
     private static final EntityDataAccessor<Boolean> DATA_REVEALED =
             SynchedEntityData.defineId(PlayerTwoEntity.class, EntityDataSerializers.BOOLEAN);
@@ -218,14 +219,20 @@ public class PlayerTwoEntity extends PathfinderMob {
         this.faceInstantly(target);
         if (seen) {
             this.spotted = true;
-            if (this.seenTicks >= 8 && dist <= ENCOUNTER_RANGE) {
+            if (this.seenTicks >= 6 && dist <= ENCOUNTER_RANGE) {
                 this.encounter(target);
             }
             return;
         }
         if (this.spotted && this.unseenTicks > 6) {
-            // You saw it. You looked away. It is gone.
-            this.vanish(false);
+            // You saw it. You looked away. Now it is either gone... or coming.
+            if (this.random.nextBoolean()) {
+                this.vanish(false);
+            } else {
+                this.mode = Mode.STALK;
+                this.modeTicks = 0;
+                this.spotted = false;
+            }
             return;
         }
         if (this.unseenTicks > 20 * 12 && this.random.nextFloat() < 0.01F) {
@@ -240,14 +247,13 @@ public class PlayerTwoEntity extends PathfinderMob {
 
     private void tickStalk(ServerPlayer target, double dist, boolean seen) {
         if (seen) {
+            // Frozen while you look at it. Close enough, and it stops pretending.
             this.getNavigation().stop();
             this.faceInstantly(target);
-            if (this.seenTicks >= 6) {
-                if (dist <= ENCOUNTER_RANGE) {
-                    this.encounter(target);
-                } else {
-                    this.vanish(false);
-                }
+            if (this.seenTicks >= 5 && dist <= ENCOUNTER_RANGE) {
+                this.encounter(target);
+            } else if (this.seenTicks > 20 * 10) {
+                this.vanish(false);
             }
             return;
         }
@@ -258,7 +264,7 @@ public class PlayerTwoEntity extends PathfinderMob {
             return;
         }
         if (this.modeTicks % 10 == 0) {
-            this.getNavigation().moveTo(target, 1.0D);
+            this.getNavigation().moveTo(target, 1.15D);
         }
         if (this.modeTicks > 20 * 120) {
             this.vanish(false);
@@ -294,6 +300,11 @@ public class PlayerTwoEntity extends PathfinderMob {
         this.entityData.set(DATA_REVEALED, true);
         this.vanishIn = Math.max(1, holdTicks);
         this.faceInstantly(target);
+        Vec3 lunge = target.position().subtract(this.position());
+        if (lunge.lengthSqr() > 4.0D) {
+            Vec3 dir = lunge.normalize();
+            this.setDeltaMovement(dir.x * 0.45D, 0.12D, dir.z * 0.45D);
+        }
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, this.getX(), this.getEyeY(), this.getZ(), PTRegistry.REVEAL.get(),
                     SoundSource.HOSTILE, 1.6F, 0.9F + this.random.nextFloat() * 0.2F);
