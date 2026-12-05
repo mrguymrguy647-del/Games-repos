@@ -1,0 +1,252 @@
+name: Hollow Hours build and test
+
+on:
+  push:
+    branches: [hollow-hours]
+    paths:
+      - 'hollow-hours/**'
+      - '.github/workflows/hollow-hours.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hollow-hours
+  cancel-in-progress: true
+
+env:
+  MC_VERSION: "1.20.1"
+  PACK_VERSION: "1.0.0"
+
+jobs:
+  build-mod:
+    name: Compile the core mod
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Find the newest Forge for Minecraft 1.20.1
+        id: forge
+        run: |
+          v=$(curl -fsSL https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json \
+            | python3 -c "import json,sys; p=json.load(sys.stdin)['promos']; print(p.get('${MC_VERSION}-latest') or p['${MC_VERSION}-recommended'])")
+          echo "Forge $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Build
+        working-directory: hollow-hours/mod
+        run: |
+          set -o pipefail
+          gradle build --no-daemon --stacktrace -Pforge_version=${{ steps.forge.outputs.version }} 2>&1 | tee "$GITHUB_WORKSPACE/build-mod.log"
+
+      - name: Collect jar
+        run: |
+          mkdir -p dist
+          cp hollow-hours/mod/build/libs/hollowhours-${PACK_VERSION}.jar dist/
+          unzip -l dist/hollowhours-${PACK_VERSION}.jar | tail -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-jar
+          path: dist/*.jar
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-build-mod
+          path: build-mod.log
+
+  build-pack:
+    name: Build the modpack
+    needs: build-mod
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mod-jar
+          path: dist
+
+      - name: Resolve mods and build the .mrpack
+        run: |
+          set -o pipefail
+          python3 hollow-hours/pack/build_pack.py --spec hollow-hours/pack/mods.json \
+            --mod-jar dist/hollowhours-${PACK_VERSION}.jar --overrides hollow-hours/pack/overrides \
+            --out out --pack-version ${PACK_VERSION} 2>&1 | tee build-pack.log
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack
+          path: out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-build-pack
+          path: build-pack.log
+
+  test-client:
+    name: Launch the game with every mod (headless client)
+    needs: build-pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pack
+          path: out
+
+      - name: Stage mods
+        run: |
+          mkdir -p run/mods
+          cp out/client-mods/*.jar run/mods/
+          ls run/mods
+
+      - name: Run the Minecraft client
+        uses: headlesshq/mc-runtime-test@5.0.0
+        with:
+          mc: "1.20.1"
+          modloader: forge
+          mc-runtime-test: forge
+          java: "17"
+          headlessmc-command: --jvm "-Djava.awt.headless=true -Dhollowhours.selftest=true -Xmx6G"
+
+      - name: Check the self test
+        if: always()
+        run: |
+          mkdir -p client-logs
+          cp run/logs/latest.log client-logs/ 2>/dev/null || true
+          cp -r run/crash-reports client-logs/ 2>/dev/null || true
+          grep -h "HollowHours" run/logs/latest.log | head -100 || true
+          if grep -q "SELFTEST FAILED" run/logs/latest.log; then echo "::error::Hollow Hours self test failed"; exit 1; fi
+          if ! grep -q "SELFTEST PASSED" run/logs/latest.log; then echo "::warning::Self test did not report PASSED (the game may have closed first)"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-test-client
+          path: client-logs
+
+  test-server:
+    name: Start a dedicated server with every mod
+    needs: build-pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pack
+          path: out
+
+      - name: Install the Forge server
+        run: |
+          FORGE=$(cat out/forge_version.txt)
+          mkdir -p server && cd server
+          curl -fsSL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/${MC_VERSION}-${FORGE}/forge-${MC_VERSION}-${FORGE}-installer.jar"
+          java -jar installer.jar --installServer > installer.log 2>&1 || { tail -50 installer.log; exit 1; }
+          mkdir -p mods
+          cp ../out/server-mods/*.jar mods/
+          ls mods
+          echo "eula=true" > eula.txt
+          printf "online-mode=false\nspawn-protection=0\nmotd=Hollow Hours CI\n" > server.properties
+          echo "-Xmx4G -Dhollowhours.selftest=true" >> user_jvm_args.txt
+
+      - name: Run the server
+        working-directory: server
+        run: |
+          mkfifo console
+          exec 3<>console
+          ./run.sh nogui < console > console.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 900); do
+            if grep -q "SELFTEST PASSED\|SELFTEST FAILED" logs/latest.log 2>/dev/null; then break; fi
+            if ! kill -0 $PID 2>/dev/null; then echo "server exited early"; break; fi
+            sleep 1
+          done
+          sleep 5
+          echo "stop" >&3
+          for i in $(seq 1 120); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill -9 $PID 2>/dev/null || true
+          grep -h "HollowHours" logs/latest.log | head -100 || true
+          if ls crash-reports/* >/dev/null 2>&1; then echo "::error::the server crashed"; exit 1; fi
+          grep -q "Done (" logs/latest.log || { echo "::error::the server never finished starting"; tail -80 console.log; exit 1; }
+          grep -q "SELFTEST PASSED" logs/latest.log || { echo "::error::the self test did not pass on the server"; exit 1; }
+
+      - name: Collect logs
+        if: always()
+        run: |
+          mkdir -p server-logs
+          cp server/logs/latest.log server-logs/ 2>/dev/null || true
+          cp server/console.log server-logs/ 2>/dev/null || true
+          cp server/installer.log server-logs/ 2>/dev/null || true
+          cp -r server/crash-reports server-logs/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-test-server
+          path: server-logs
+
+  publish:
+    name: Save results to the hollow-hours-ci branch
+    needs: [build-mod, build-pack, test-client, test-server]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Commit results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir results
+          cp -r artifacts/. results/ 2>/dev/null || true
+          rm -rf results/pack/client-mods results/pack/server-mods
+          cat > results/summary.json <<EOF
+          {
+            "run_id": "${{ github.run_id }}",
+            "sha": "${{ github.sha }}",
+            "build_mod": "${{ needs.build-mod.result }}",
+            "build_pack": "${{ needs.build-pack.result }}",
+            "test_client": "${{ needs.test-client.result }}",
+            "test_server": "${{ needs.test-server.result }}"
+          }
+          EOF
+          cat results/summary.json
+          cd results
+          git init -q
+          git config user.name "hollow-hours-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b hollow-hours-ci
+          git add -A
+          git commit -q -m "CI results for ${{ github.sha }} (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" hollow-hours-ci

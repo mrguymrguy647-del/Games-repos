@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/mrguymrguy647-del/games-repos/issues"
+
+[[mods]]
+modId = "hollowhours"
+version = "${mod_version}"
+displayName = "Hollow Hours Core"
+authors = "mrguymrguy647-del, Claude"
+description = '''
+The heart of the Hollow Hours modpack.
+A fear system that grows in the dark, a director that stages scares
+(footsteps, whispers, knocking, doors, torches going out, fake chat...)
+and The Hollow: a tall figure that only moves when you are not looking.
+Stay in the light.
+'''
+
+[[dependencies.hollowhours]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hollowhours]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"

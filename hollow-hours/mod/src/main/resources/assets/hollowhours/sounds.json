@@ -1,0 +1,34 @@
+{
+  "fear.heartbeat": {
+    "subtitle": "subtitles.hollowhours.fear.heartbeat",
+    "sounds": ["hollowhours:heartbeat"]
+  },
+  "fear.whisper": {
+    "subtitle": "subtitles.hollowhours.fear.whisper",
+    "sounds": ["hollowhours:whisper1", "hollowhours:whisper2", "hollowhours:whisper3", "hollowhours:whisper4"]
+  },
+  "fear.breath": {
+    "subtitle": "subtitles.hollowhours.fear.breath",
+    "sounds": ["hollowhours:breath1", "hollowhours:breath2"]
+  },
+  "event.knock": {
+    "subtitle": "subtitles.hollowhours.event.knock",
+    "sounds": ["hollowhours:knock1", "hollowhours:knock2", "hollowhours:knock3"]
+  },
+  "event.stinger": {
+    "subtitle": "subtitles.hollowhours.event.stinger",
+    "sounds": ["hollowhours:stinger1", "hollowhours:stinger2"]
+  },
+  "hollow.scream": {
+    "subtitle": "subtitles.hollowhours.hollow.scream",
+    "sounds": ["hollowhours:scream1", "hollowhours:scream2"]
+  },
+  "hollow.vanish": {
+    "subtitle": "subtitles.hollowhours.hollow.vanish",
+    "sounds": ["hollowhours:vanish"]
+  },
+  "hollow.drone": {
+    "subtitle": "subtitles.hollowhours.hollow.drone",
+    "sounds": ["hollowhours:drone"]
+  }
+}

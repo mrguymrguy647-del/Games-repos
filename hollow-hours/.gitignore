@@ -1,0 +1,7 @@
+mod/.gradle/
+mod/build/
+mod/run*/
+mod/out/
+out/
+dist/
+__pycache__/
