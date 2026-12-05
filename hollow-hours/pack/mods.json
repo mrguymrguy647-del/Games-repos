@@ -4,21 +4,114 @@
   "minecraft": "1.20.1",
   "loader": "forge",
   "mods": [
-    {"name": "The Man From The Fog", "candidates": ["the-man-from-the-fog", "hIZHlLOF"], "group": "horror"},
-    {"name": "Cave Dweller Evolved", "candidates": ["cave-dweller-evolved"], "group": "horror"},
-    {"name": "From The Fog (Herobrine)", "candidates": ["from-the-fog"], "group": "horror"},
-    {"name": "Enhanced Celestials (blood moons)", "candidates": ["enhanced-celestials"], "group": "horror"},
-    {"name": "Truly dark nights and caves", "candidates": ["truly-dark", "true-darkness-forge-updated-fork", "mI4xkilT", "c44xmpkF"], "group": "atmosphere"},
-    {"name": "Sound Physics Remastered", "candidates": ["sound-physics-remastered"], "group": "atmosphere"},
-    {"name": "AmbientSounds", "candidates": ["ambientsounds"], "group": "atmosphere"},
-    {"name": "Embeddium", "candidates": ["embeddium"], "group": "performance"},
-    {"name": "ModernFix", "candidates": ["modernfix"], "group": "performance"},
-    {"name": "FerriteCore", "candidates": ["ferrite-core"], "group": "performance"},
-    {"name": "Entity Culling", "candidates": ["entityculling"], "group": "performance"},
-    {"name": "Just Enough Items", "candidates": ["jei"], "group": "quality of life"},
-    {"name": "Corpse", "candidates": ["corpse"], "group": "quality of life"},
-    {"name": "AppleSkin", "candidates": ["appleskin"], "group": "quality of life"},
-    {"name": "Mouse Tweaks", "candidates": ["mouse-tweaks"], "group": "quality of life"},
-    {"name": "Configured (in-game settings menus)", "candidates": ["configured"], "group": "quality of life"}
+    {
+      "name": "The Man From The Fog",
+      "candidates": [
+        "the-man-from-the-fog",
+        "hIZHlLOF"
+      ],
+      "group": "horror"
+    },
+    {
+      "name": "Cave Dweller Evolved",
+      "candidates": [
+        "cave-dweller-evolved"
+      ],
+      "group": "horror"
+    },
+    {
+      "name": "From The Fog (Herobrine)",
+      "candidates": [
+        "from-the-fog"
+      ],
+      "group": "horror"
+    },
+    {
+      "name": "Enhanced Celestials (blood moons)",
+      "candidates": [
+        "enhanced-celestials"
+      ],
+      "group": "horror"
+    },
+    {
+      "name": "Truly dark nights and caves",
+      "candidates": [
+        "truly-dark",
+        "true-darkness-forge-updated-fork",
+        "mI4xkilT",
+        "c44xmpkF"
+      ],
+      "group": "atmosphere"
+    },
+    {
+      "name": "Sound Physics Remastered",
+      "candidates": [
+        "sound-physics-remastered"
+      ],
+      "group": "atmosphere"
+    },
+    {
+      "name": "AmbientSounds",
+      "candidates": [
+        "ambientsounds"
+      ],
+      "group": "atmosphere"
+    },
+    {
+      "name": "Embeddium",
+      "candidates": [
+        "embeddium"
+      ],
+      "group": "performance"
+    },
+    {
+      "name": "ModernFix",
+      "candidates": [
+        "modernfix"
+      ],
+      "group": "performance"
+    },
+    {
+      "name": "FerriteCore",
+      "candidates": [
+        "ferrite-core"
+      ],
+      "group": "performance"
+    },
+    {
+      "name": "Entity Culling",
+      "candidates": [
+        "entityculling"
+      ],
+      "group": "performance"
+    },
+    {
+      "name": "Just Enough Items",
+      "candidates": [
+        "jei"
+      ],
+      "group": "quality of life"
+    },
+    {
+      "name": "Corpse",
+      "candidates": [
+        "corpse"
+      ],
+      "group": "quality of life"
+    },
+    {
+      "name": "AppleSkin",
+      "candidates": [
+        "appleskin"
+      ],
+      "group": "quality of life"
+    },
+    {
+      "name": "Mouse Tweaks",
+      "candidates": [
+        "mouse-tweaks"
+      ],
+      "group": "quality of life"
+    }
   ]
 }

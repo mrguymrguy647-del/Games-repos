@@ -124,6 +124,11 @@ jobs:
           cp out/client-mods/*.jar run/mods/
           ls run/mods
 
+      - name: Install graphics packages for the virtual screen
+        run: |
+          sudo apt-get update -y
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y x11-xserver-utils libgl1-mesa-dri mesa-vulkan-drivers xvfb
+
       - name: Run the Minecraft client
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -176,7 +181,8 @@ jobs:
           ls mods
           echo "eula=true" > eula.txt
           printf "online-mode=false\nspawn-protection=0\nmotd=Hollow Hours CI\n" > server.properties
-          echo "-Xmx4G -Dhollowhours.selftest=true" >> user_jvm_args.txt
+          printf "\n-Xmx4G\n-Dhollowhours.selftest=true\n" >> user_jvm_args.txt
+          tail -4 user_jvm_args.txt
 
       - name: Run the server
         working-directory: server
@@ -185,9 +191,12 @@ jobs:
           exec 3<>console
           ./run.sh nogui < console > console.log 2>&1 &
           PID=$!
+          done_at=0
           for i in $(seq 1 900); do
             if grep -q "SELFTEST PASSED\|SELFTEST FAILED" logs/latest.log 2>/dev/null; then break; fi
             if ! kill -0 $PID 2>/dev/null; then echo "server exited early"; break; fi
+            if [ $done_at -eq 0 ] && grep -q "Done (" logs/latest.log 2>/dev/null; then done_at=$i; fi
+            if [ $done_at -gt 0 ] && [ $((i - done_at)) -gt 90 ]; then echo "no self test result 90s after start"; break; fi
             sleep 1
           done
           sleep 5
