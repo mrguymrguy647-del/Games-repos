@@ -1,3 +1,7 @@
 gamma:0.0
 renderClouds:"false"
 darkMojangStudiosBackground:true
+ao:false
+graphicsMode:0
+entityShadows:false
+biomeBlendRadius:0

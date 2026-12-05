@@ -9,9 +9,11 @@ version = "${mod_version}"
 displayName = "Build Zero: Old World"
 authors = "mrguymrguy647-del, Claude"
 description = '''
-Makes the world look like a build from May 2009:
-flat, simple block textures, a pale haze and no clouds.
-Every texture was generated from code for this pack.
+Turns the game into Cave Game, prototype build 0:
+a stone CAVE GAME title, a foggy empty world behind the menu (look for the figure),
+flat 2009-style block textures, a flat sky with no sun, moon or clouds,
+no music in the world, and something quiet playing on the menu.
+Every texture and sound was generated from code for this pack.
 '''
 
 [[dependencies.buildzero_oldworld]]

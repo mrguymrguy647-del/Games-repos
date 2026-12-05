@@ -13,7 +13,7 @@ every copy. You are playing the one he missed.
 |---|---|
 | **Build Zero: Core** (`mods/core`) | No animals or monsters spawn. Something hunts before you: meat and XP appear near you, sometimes with the dying sound first and eating after. The Creator's dev logs (chapter 1, logs 1-5) are left with the meat. |
 | **Build Zero: Player Two** (`mods/playertwo`) | A figure that wears *your* skin with a black censor bar over its face. It copies your crouching and jumping, watches from far away, walks closer when you look away and waits right behind you. Look at it too long and you see its real face for a split second. "*<your name>* joined the game." |
-| **Build Zero: Old World** (`mods/oldworld`) | 2009-style block textures generated from code, a cold pale haze, creepy title-screen lines. |
+| **Build Zero: Old World** (`mods/oldworld`) | Turns the game into *Cave Game, prototype build 0*: a stone CAVE GAME title logo, a foggy empty-world panorama behind the menu (someone is standing in it), eerie menu music and no music in the world, a flat fog-coloured sky with no sun, moon or clouds, 2009-style block textures, a `Cave Game rd-000000` label in the corner, creepy title-screen lines, and prototype default settings (fast graphics, flat lighting, no shadows). |
 
 Commands (cheats on): `/playertwo summon [watch|stalk|behind]`, `/buildzero leftovers`, `/buildzero log <1-5>`.
 
