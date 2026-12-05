@@ -1,0 +1,8 @@
+{
+  "run_id": "47573026521",
+  "sha": "06409f25c6e7713d9ad36981ee1296592fabfd35",
+  "forge": "47.4.29",
+  "build": "success",
+  "test_client": "success",
+  "test_server": "success"
+}

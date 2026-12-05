@@ -1,0 +1,114 @@
+
+Welcome to Gradle 8.8!
+
+Here are the highlights of this release:
+ - Running Gradle on Java 22
+ - Configurable Gradle daemon JVM
+ - Improved IDE performance for large projects
+
+For more details see https://docs.gradle.org/8.8/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :core:compileJava
+Setting up MCP environment
+Initializing steps
+Executing steps
+ > Running 'downloadManifest'
+ > Running 'downloadJson'
+ > Running 'downloadClient'
+ > Running 'downloadServer'
+ > Running 'extractServer'
+ > Running 'downloadClientMappings'
+ > Running 'mergeMappings'
+ > Running 'stripClient'
+ > Running 'stripServer'
+ > Running 'merge'
+ > Running 'listLibraries'
+ > Running 'rename'
+Stopping at requested step: /home/runner/.gradle/caches/forge_gradle/mcp_repo/de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/joined/rename/output.jar
+[21:47:15] [main/INFO]: Writing debug log file accesstransform.log
+[21:47:15] [main/INFO]: Access Transformer processor running version 8.2.14
+[21:47:15] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.29/forge-1.20.1-47.4.29-injected.jar, --outJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.29_mapped_official_1.20.1/forge-1.20.1-47.4.29_mapped_official_1.20.1.jar, --logFile, accesstransform.log, --atFile, /home/runner/work/Games-repos/Games-repos/build-zero/mods/core/build/_atJar_4/parent_at.cfg]
+[21:47:15] [main/INFO]: Reading from /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.29/forge-1.20.1-47.4.29-injected.jar
+[21:47:15] [main/INFO]: Writing to /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.29_mapped_official_1.20.1/forge-1.20.1-47.4.29_mapped_official_1.20.1.jar
+[21:47:15] [main/INFO]: Transformer file /home/runner/work/Games-repos/Games-repos/build-zero/mods/core/build/_atJar_4/parent_at.cfg
+[21:47:15] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.29_mapped_official_1.20.1/forge-1.20.1-47.4.29_mapped_official_1.20.1.jar, overwriting
+[21:47:18] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.29_mapped_official_1.20.1/forge-1.20.1-47.4.29_mapped_official_1.20.1.jar
+Creating SRG -> MCP TSRG
+/home/runner/work/Games-repos/Games-repos/build-zero/mods/core/src/main/java/com/buildzero/core/BuildZeroCore.java:19: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CoreConfig.SPEC);
+                         ^
+Note: /home/runner/work/Games-repos/Games-repos/build-zero/mods/core/src/main/java/com/buildzero/core/util/Fx.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 warning
+
+> Task :core:processResources
+> Task :core:classes
+> Task :core:jar
+> Task :core:downloadMcpConfig
+> Task :core:extractSrg
+> Task :core:createMcpToSrg
+> Task :core:reobfJar
+> Task :core:jarJar SKIPPED
+> Task :core:reobfJarJar SKIPPED
+> Task :core:assemble
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+> Task :core:test NO-SOURCE
+> Task :core:check UP-TO-DATE
+> Task :core:build
+> Task :oldworld:compileJava
+> Task :oldworld:processResources
+> Task :oldworld:classes
+> Task :oldworld:jar
+> Task :oldworld:downloadMcpConfig
+> Task :oldworld:extractSrg
+> Task :oldworld:createMcpToSrg
+> Task :oldworld:reobfJar
+> Task :oldworld:jarJar SKIPPED
+> Task :oldworld:reobfJarJar SKIPPED
+> Task :oldworld:assemble
+> Task :oldworld:compileTestJava NO-SOURCE
+> Task :oldworld:processTestResources NO-SOURCE
+> Task :oldworld:testClasses UP-TO-DATE
+> Task :oldworld:test NO-SOURCE
+> Task :oldworld:check UP-TO-DATE
+> Task :oldworld:build
+
+> Task :playertwo:compileJava
+/home/runner/work/Games-repos/Games-repos/build-zero/mods/playertwo/src/main/java/com/buildzero/playertwo/PlayerTwoMod.java:24: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+                                                   ^
+/home/runner/work/Games-repos/Games-repos/build-zero/mods/playertwo/src/main/java/com/buildzero/playertwo/PlayerTwoMod.java:30: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, PTConfig.SPEC);
+                         ^
+/home/runner/work/Games-repos/Games-repos/build-zero/mods/playertwo/src/main/java/com/buildzero/playertwo/PlayerTwoMod.java:45: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        return new ResourceLocation(MODID, path);
+               ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+
+> Task :playertwo:processResources
+> Task :playertwo:classes
+> Task :playertwo:jar
+> Task :playertwo:downloadMcpConfig
+> Task :playertwo:extractSrg
+> Task :playertwo:createMcpToSrg
+> Task :playertwo:reobfJar
+> Task :playertwo:jarJar SKIPPED
+> Task :playertwo:reobfJarJar SKIPPED
+> Task :playertwo:assemble
+> Task :playertwo:compileTestJava NO-SOURCE
+> Task :playertwo:processTestResources NO-SOURCE
+> Task :playertwo:testClasses UP-TO-DATE
+> Task :playertwo:test NO-SOURCE
+> Task :playertwo:check UP-TO-DATE
+> Task :playertwo:build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796507182866.json
+
+BUILD SUCCESSFUL in 1m 22s
+21 actionable tasks: 21 executed
