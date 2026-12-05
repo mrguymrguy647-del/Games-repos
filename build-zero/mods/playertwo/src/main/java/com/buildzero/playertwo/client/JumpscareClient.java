@@ -42,7 +42,7 @@ public final class JumpscareClient {
             }
             Vec3 to = two.getEyePosition().subtract(mc.player.getEyePosition());
             if (to.lengthSqr() > 1.0E-4D && mc.player.getViewVector(1.0F).dot(to.normalize()) > 0.6D) {
-                flashTicks = 3;
+                flashTicks = SelfTestShots.ENABLED ? 20 : 3;
                 face = two.getFace();
                 if (SelfTestShots.ENABLED) {
                     SelfTestShots.onFlash();

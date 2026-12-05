@@ -14,8 +14,10 @@ final class SelfTestShots {
     private static boolean censorShot;
 
     static void onFlash() {
-        flashShotIn = 1;
-        faceShotIn = 5;
+        if (flashShotIn < 0 && faceShotIn < 0) {
+            flashShotIn = 10;
+            faceShotIn = 45;
+        }
     }
 
     static void tick(Minecraft mc) {

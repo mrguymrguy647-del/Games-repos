@@ -58,7 +58,7 @@ public final class SelfTest {
                 Vec3 front = player.position().add(player.getLookAngle().multiply(3.0D, 0.0D, 3.0D));
                 PlayerTwoEntity two = PlayerTwoEntity.spawnAt(player, PlayerTwoEntity.Mode.BEHIND, front);
                 if (two != null) {
-                    two.encounter(player);
+                    two.encounter(player, 90);
                 }
                 Scheduler.schedule(40, () -> {
                     Vec3 front2 = player.position().add(player.getLookAngle().multiply(6.0D, 0.0D, 6.0D));

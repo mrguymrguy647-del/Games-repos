@@ -282,12 +282,17 @@ public class PlayerTwoEntity extends PathfinderMob {
 
     /** The split second where you see what is under the bar. */
     public void encounter(ServerPlayer target) {
+        this.encounter(target, REVEAL_TICKS);
+    }
+
+    /** @param holdTicks how long the face stays (the self test holds it longer so a screenshot can catch it) */
+    public void encounter(ServerPlayer target, int holdTicks) {
         if (this.vanishIn > 0 || this.isRevealed()) {
             return;
         }
         this.entityData.set(DATA_FACE, this.random.nextInt(FACE_COUNT));
         this.entityData.set(DATA_REVEALED, true);
-        this.vanishIn = REVEAL_TICKS;
+        this.vanishIn = Math.max(1, holdTicks);
         this.faceInstantly(target);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, this.getX(), this.getEyeY(), this.getZ(), PTRegistry.REVEAL.get(),
