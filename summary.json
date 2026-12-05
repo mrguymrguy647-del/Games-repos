@@ -1,0 +1,8 @@
+{
+  "run_id": "47557130895",
+  "sha": "c3c033cadb44cb683351d27be2ac6adadd57bcba",
+  "build_mod": "success",
+  "build_pack": "success",
+  "test_client": "success",
+  "test_server": "success"
+}
