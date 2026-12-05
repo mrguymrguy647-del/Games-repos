@@ -1,0 +1,242 @@
+name: Build Zero build and test
+
+on:
+  push:
+    branches: [build-zero]
+    paths:
+      - 'build-zero/**'
+      - '.github/workflows/build-zero.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-zero
+  cancel-in-progress: true
+
+env:
+  MC_VERSION: "1.20.1"
+  PACK_VERSION: "0.1.0"
+
+jobs:
+  build:
+    name: Compile the three mods
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      forge: ${{ steps.forge.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Find the newest Forge for Minecraft 1.20.1
+        id: forge
+        run: |
+          v=$(curl -fsSL https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json \
+            | python3 -c "import json,sys; p=json.load(sys.stdin)['promos']; print(p.get('${MC_VERSION}-latest') or p['${MC_VERSION}-recommended'])")
+          echo "Forge $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Build
+        working-directory: build-zero/mods
+        run: |
+          set -o pipefail
+          gradle build --no-daemon --stacktrace -Pforge_version=${{ steps.forge.outputs.version }} 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+
+      - name: Collect jars
+        run: |
+          mkdir -p dist
+          cp build-zero/mods/core/build/libs/buildzero-core-${PACK_VERSION}.jar dist/
+          cp build-zero/mods/oldworld/build/libs/buildzero-oldworld-${PACK_VERSION}.jar dist/
+          cp build-zero/mods/playertwo/build/libs/buildzero-playertwo-${PACK_VERSION}.jar dist/
+          ls -la dist
+
+      - name: Build the modpacks
+        run: |
+          python3 build-zero/pack/build_packs.py --jars dist --overrides build-zero/pack/overrides \
+            --forge ${{ steps.forge.outputs.version }} --version ${PACK_VERSION} --out packs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: dist/*.jar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packs
+          path: packs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-build
+          path: build.log
+
+  test-client:
+    name: Launch the game with all three mods (headless client)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: jars
+          path: dist
+
+      - name: Stage mods
+        run: |
+          mkdir -p run/mods
+          cp dist/*.jar run/mods/
+          ls run/mods
+
+      - name: Install graphics packages for the virtual screen
+        run: |
+          sudo apt-get update -y
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y x11-xserver-utils libgl1-mesa-dri mesa-vulkan-drivers xvfb
+
+      - name: Run the Minecraft client
+        uses: headlesshq/mc-runtime-test@5.0.0
+        with:
+          mc: "1.20.1"
+          modloader: forge
+          mc-runtime-test: forge
+          java: "17"
+          headlessmc-command: --jvm "-Djava.awt.headless=true -Dbuildzero.selftest=true -Xmx4G"
+
+      - name: Check the self tests
+        if: always()
+        run: |
+          mkdir -p client-logs
+          cp run/logs/latest.log client-logs/ 2>/dev/null || true
+          cp -r run/crash-reports client-logs/ 2>/dev/null || true
+          grep -h -E "BuildZero|PlayerTwo|OldWorld" run/logs/latest.log | head -120 || true
+          if grep -q "SELFTEST FAILED" run/logs/latest.log; then echo "::error::a self test failed"; exit 1; fi
+          for m in BuildZero PlayerTwo; do
+            grep -q "\[$m\] SELFTEST PASSED" run/logs/latest.log || echo "::warning::$m self test did not report PASSED"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-test-client
+          path: client-logs
+
+  test-server:
+    name: Start a dedicated server with all three mods
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: jars
+          path: dist
+
+      - name: Install the Forge server
+        run: |
+          FORGE=${{ needs.build.outputs.forge }}
+          mkdir -p server && cd server
+          curl -fsSL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/${MC_VERSION}-${FORGE}/forge-${MC_VERSION}-${FORGE}-installer.jar"
+          java -jar installer.jar --installServer > installer.log 2>&1 || { tail -50 installer.log; exit 1; }
+          mkdir -p mods
+          cp ../dist/*.jar mods/
+          echo "eula=true" > eula.txt
+          printf "online-mode=false\nspawn-protection=0\nmotd=Build Zero CI\n" > server.properties
+          printf "\n-Xmx3G\n-Dbuildzero.selftest=true\n" >> user_jvm_args.txt
+
+      - name: Run the server
+        working-directory: server
+        run: |
+          mkfifo console
+          exec 3<>console
+          ./run.sh nogui < console > console.log 2>&1 &
+          PID=$!
+          done_at=0
+          for i in $(seq 1 900); do
+            c=$(grep -c "SELFTEST PASSED\|SELFTEST FAILED" logs/latest.log 2>/dev/null || true); c=${c:-0}
+            if [ "$c" -ge 2 ]; then break; fi
+            if ! kill -0 $PID 2>/dev/null; then echo "server exited early"; break; fi
+            if [ $done_at -eq 0 ] && grep -q "Done (" logs/latest.log 2>/dev/null; then done_at=$i; fi
+            if [ $done_at -gt 0 ] && [ $((i - done_at)) -gt 90 ]; then echo "no self test result 90s after start"; break; fi
+            sleep 1
+          done
+          sleep 5
+          echo "stop" >&3
+          for i in $(seq 1 120); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill -9 $PID 2>/dev/null || true
+          grep -h -E "BuildZero|PlayerTwo|OldWorld" logs/latest.log | head -80 || true
+          if ls crash-reports/* >/dev/null 2>&1; then echo "::error::the server crashed"; exit 1; fi
+          grep -q "Done (" logs/latest.log || { echo "::error::the server never finished starting"; tail -80 console.log; exit 1; }
+          if grep -q "SELFTEST FAILED" logs/latest.log; then echo "::error::a self test failed on the server"; exit 1; fi
+          for m in BuildZero PlayerTwo; do
+            grep -q "\[$m\] SELFTEST PASSED" logs/latest.log || { echo "::error::$m self test did not pass on the server"; exit 1; }
+          done
+
+      - name: Collect logs
+        if: always()
+        run: |
+          mkdir -p server-logs
+          cp server/logs/latest.log server-logs/ 2>/dev/null || true
+          cp server/console.log server-logs/ 2>/dev/null || true
+          cp -r server/crash-reports server-logs/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-test-server
+          path: server-logs
+
+  publish:
+    name: Save results to the build-zero-ci branch
+    needs: [build, test-client, test-server]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Commit results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir results
+          cp -r artifacts/. results/ 2>/dev/null || true
+          cat > results/summary.json <<EOF
+          {
+            "run_id": "${{ github.run_id }}",
+            "sha": "${{ github.sha }}",
+            "forge": "${{ needs.build.outputs.forge }}",
+            "build": "${{ needs.build.result }}",
+            "test_client": "${{ needs.test-client.result }}",
+            "test_server": "${{ needs.test-server.result }}"
+          }
+          EOF
+          cat results/summary.json
+          cd results
+          git init -q
+          git config user.name "build-zero-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b build-zero-ci
+          git add -A
+          git commit -q -m "CI results for ${{ github.sha }} (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" build-zero-ci

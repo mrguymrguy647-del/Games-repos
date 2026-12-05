@@ -1,0 +1,14 @@
+{
+  "reveal": {
+    "subtitle": "subtitles.playertwo.reveal",
+    "sounds": ["playertwo:reveal1", "playertwo:reveal2"]
+  },
+  "static": {
+    "subtitle": "subtitles.playertwo.static",
+    "sounds": ["playertwo:static"]
+  },
+  "breath": {
+    "subtitle": "subtitles.playertwo.breath",
+    "sounds": ["playertwo:breath1", "playertwo:breath2"]
+  }
+}

@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/mrguymrguy647-del/games-repos/issues"
+
+[[mods]]
+modId = "playertwo"
+version = "${mod_version}"
+displayName = "Build Zero: Player Two"
+authors = "mrguymrguy647-del, Claude"
+description = '''
+Player2 joined the game.
+It wears your skin. A black bar covers where its face should be.
+It copies what you do, and it only moves when you are not looking.
+Do not look at its face.
+'''
+
+[[dependencies.playertwo]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.playertwo]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"

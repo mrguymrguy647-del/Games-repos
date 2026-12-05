@@ -1,0 +1,50 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)' apply false
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'net.minecraftforge.gradle'
+
+    version = mod_version
+    group = 'com.buildzero'
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+    minecraft {
+        mappings channel: 'official', version: minecraft_version
+    }
+
+    repositories {
+    }
+
+    dependencies {
+        minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    }
+
+    tasks.named('processResources', ProcessResources).configure {
+        def props = [mod_version: mod_version]
+        inputs.properties props
+        filesMatching('META-INF/mods.toml') {
+            expand props
+        }
+    }
+
+    tasks.named('jar', Jar).configure {
+        manifest {
+            attributes([
+                    'Specification-Title'   : project.name,
+                    'Specification-Vendor'  : 'buildzero',
+                    'Specification-Version' : '1',
+                    'Implementation-Title'  : project.name,
+                    'Implementation-Version': project.version,
+                    'Implementation-Vendor' : 'buildzero'
+            ])
+        }
+        finalizedBy 'reobfJar'
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}

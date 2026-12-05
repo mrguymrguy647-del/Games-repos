@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/mrguymrguy647-del/games-repos/issues"
+
+[[mods]]
+modId = "buildzero"
+version = "${mod_version}"
+displayName = "Build Zero: Core"
+authors = "mrguymrguy647-del, Claude"
+description = '''
+Recovered build. This copy should not exist.
+No animals. No monsters. Something got to them first.
+Collect the Creator's dev logs to find out why Build 0 was deleted.
+'''
+
+[[dependencies.buildzero]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.buildzero]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"

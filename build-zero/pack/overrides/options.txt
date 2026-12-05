@@ -1,0 +1,3 @@
+gamma:0.0
+renderClouds:"false"
+darkMojangStudiosBackground:true

@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/mrguymrguy647-del/games-repos/issues"
+
+[[mods]]
+modId = "buildzero_oldworld"
+version = "${mod_version}"
+displayName = "Build Zero: Old World"
+authors = "mrguymrguy647-del, Claude"
+description = '''
+Makes the world look like a build from May 2009:
+flat, simple block textures, a pale haze and no clouds.
+Every texture was generated from code for this pack.
+'''
+
+[[dependencies.buildzero_oldworld]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.buildzero_oldworld]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"
