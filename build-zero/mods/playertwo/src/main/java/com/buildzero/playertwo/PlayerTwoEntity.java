@@ -316,9 +316,12 @@ public class PlayerTwoEntity extends PathfinderMob {
         this.vanishIn = Math.max(1, holdTicks);
         this.faceInstantly(target);
         Vec3 lunge = target.position().subtract(this.position());
-        if (lunge.lengthSqr() > 4.0D) {
-            Vec3 dir = lunge.normalize();
-            this.setDeltaMovement(dir.x * 0.45D, 0.12D, dir.z * 0.45D);
+        double gap = lunge.horizontalDistance() - 1.8D;
+        if (!this.posing && gap > 0.4D) {
+            // A short lunge towards you. Ground friction stops it after roughly 2.2x the push.
+            double push = Math.min(gap, 1.2D) * 0.454D;
+            Vec3 dir = new Vec3(lunge.x, 0.0D, lunge.z).normalize();
+            this.setDeltaMovement(dir.x * push, 0.1D, dir.z * push);
         }
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, this.getX(), this.getEyeY(), this.getZ(), PTRegistry.REVEAL.get(),

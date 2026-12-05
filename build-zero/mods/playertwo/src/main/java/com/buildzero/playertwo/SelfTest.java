@@ -54,16 +54,13 @@ public final class SelfTest {
                 PlayerTwoMod.LOGGER.info("[PlayerTwo] SELFTEST mode {} -> {}", mode, two != null ? "spawned" : "no spot");
             }
             if (realPlayer) {
-                // One right in front of the camera, revealed, so the face layer and the screen flash get drawn.
-                Vec3 front = player.position().add(player.getLookAngle().multiply(3.0D, 0.0D, 3.0D));
-                PlayerTwoEntity two = PlayerTwoEntity.spawnAt(player, PlayerTwoEntity.Mode.BEHIND, front);
+                // One revealed right behind the player, to run the encounter code without blocking the camera.
+                // (The client takes the posed photos itself once the world is on screen.)
+                Vec3 behind = player.position().add(player.getLookAngle().multiply(-3.0D, 0.0D, -3.0D));
+                PlayerTwoEntity two = PlayerTwoEntity.spawnAt(player, PlayerTwoEntity.Mode.BEHIND, behind);
                 if (two != null) {
-                    two.encounter(player, 90);
+                    two.encounter(player);
                 }
-                Scheduler.schedule(40, () -> {
-                    Vec3 front2 = player.position().add(player.getLookAngle().multiply(6.0D, 0.0D, 6.0D));
-                    PlayerTwoEntity.spawnAt(player, PlayerTwoEntity.Mode.WATCH, front2);
-                });
             }
             for (int i = 0; i < 25; i++) {
                 Stalker.tickSecond(player);
