@@ -123,6 +123,7 @@ jobs:
           mkdir -p client-logs
           cp run/logs/latest.log client-logs/ 2>/dev/null || true
           cp -r run/crash-reports client-logs/ 2>/dev/null || true
+          cp -r run/screenshots client-logs/ 2>/dev/null || true
           grep -h -E "BuildZero|PlayerTwo|OldWorld" run/logs/latest.log | head -120 || true
           if grep -q "SELFTEST FAILED" run/logs/latest.log; then echo "::error::a self test failed"; exit 1; fi
           for m in BuildZero PlayerTwo; do

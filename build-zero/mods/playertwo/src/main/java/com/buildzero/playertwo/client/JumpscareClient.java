@@ -44,10 +44,16 @@ public final class JumpscareClient {
             if (to.lengthSqr() > 1.0E-4D && mc.player.getViewVector(1.0F).dot(to.normalize()) > 0.6D) {
                 flashTicks = 3;
                 face = two.getFace();
+                if (SelfTestShots.ENABLED) {
+                    SelfTestShots.onFlash();
+                }
             }
         }
         if (SEEN.size() > 256) {
             SEEN.clear();
+        }
+        if (SelfTestShots.ENABLED) {
+            SelfTestShots.tick(mc);
         }
     }
 
